@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph A["Baseline MLP: regress the velocity"]
+        direction LR
+        a0["(q, p)"] --> a1["MLP f_θ<br/>R² → R²"] --> a2["(dq/dt, dp/dt)<br/>any vector field"] --> a3["Euler or leapfrog"]
+    end
+    subgraph B["Separable HNN: predict an energy"]
+        direction LR
+        b0["(q, p)"] --> b1["V_θ(q) + T_θ(p)<br/>two MLPs R → R"] --> b2["H_θ(q, p)<br/>one scalar"] --> b3["autograd<br/>∇H_θ"] ==>|"dH_θ/dt = 0<br/>for any θ"| b4["× J<br/>rotate 90°"] --> b5["leapfrog<br/>kick-drift-kick"]
+    end
+    subgraph C["Port-Hamiltonian NN: energy can only leave"]
+        direction LR
+        c0["∇H_θ<br/>(same HNN)"] ==>|"dH_θ/dt ≤ 0"| c1["× (J − R)<br/>R = LLᵀ ⪰ 0"] --> c2["RK4"]
+    end
+    A ~~~ B ~~~ C
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef action fill:#ffe8cc,stroke:#d9480f,color:#1a1a1a
+    classDef good fill:#b2f2bb,stroke:#2b8a3e,stroke-width:3px,color:#1a1a1a
+    classDef bad fill:#ffc9c9,stroke:#c92a2a,stroke-width:3px,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    class a0,b0 input
+    class a1,b1,b3,c0 process
+    class b2 output
+    class a3,b5,c2 action
+    class b4,c1 good
+    class a2 bad
